@@ -14,7 +14,10 @@ RUN apk update && \
   libffi-dev \
   && pip install pipenv
 
-RUN mkdir -p /var/www/app && mkdir /app
+RUN mkdir -p /var/www/app && 
+
+
+mkdir /app
 
 COPY Pipfile* /app
 # uWSGI 2.0.21 does not compile with the C23 default of GCC 15 (current Alpine),
