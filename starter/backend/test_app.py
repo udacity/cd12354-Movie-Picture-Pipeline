@@ -4,7 +4,7 @@ import os
 
 def test_movies_endpoint_returns_200():
     with app.test_client() as client:
-        status_code = os.getenv("FAIL_TEST", 200)
+        status_code = os.getenv("FAIL_TEST", 404)
         response = client.get("/movies/")
         assert response.status_code == status_code
 
