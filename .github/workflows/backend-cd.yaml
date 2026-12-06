@@ -27,7 +27,10 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install pipenv
+      # uWSGI 2.0.21 does not compile with the C23 default of newer GCC (same fix as the Dockerfile)
       - run: pipenv install --dev
+        env:
+          CFLAGS: -std=gnu17
       - run: pipenv run lint
 
   test:
@@ -38,7 +41,10 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install pipenv
+      # uWSGI 2.0.21 does not compile with the C23 default of newer GCC (same fix as the Dockerfile)
       - run: pipenv install --dev
+        env:
+          CFLAGS: -std=gnu17
       - run: pipenv run test
 
   build:
