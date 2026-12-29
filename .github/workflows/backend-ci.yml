@@ -12,7 +12,6 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
-
     defaults:
       run:
         working-directory: starter/backend
@@ -30,14 +29,13 @@ jobs:
         run: pip install pipenv
 
       - name: Install dependencies
-        run: pipenv install --dev --deploy
+        run: pipenv install
 
       - name: Run lint
         run: pipenv run lint
 
   test:
     runs-on: ubuntu-latest
-
     defaults:
       run:
         working-directory: starter/backend
@@ -55,7 +53,7 @@ jobs:
         run: pip install pipenv
 
       - name: Install dependencies
-        run: pipenv install --dev --deploy
+        run: pipenv install
 
       - name: Run tests
         run: pipenv run test
