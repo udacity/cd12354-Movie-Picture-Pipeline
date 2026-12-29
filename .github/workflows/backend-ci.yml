@@ -1,75 +1,72 @@
+
 name: Backend CI
- 
+
 on:
   pull_request:
     branches:
       - main
     paths:
-      - 'starter/Backend/**'
+      - 'starter/backend/**'
   workflow_dispatch:
- 
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+
     defaults:
       run:
-        working-directory: starter/Backend
- 
+        working-directory: starter/backend
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
- 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version-file: starter/Backend/.nvmrc
-          cache: npm
-          cache-dependency-path: starter/Backend/package-lock.json
- 
+          python-version: '3.10'
+
+      - name: Install Pipenv
+        run: pip install pipenv
+
       - name: Install dependencies
-        run: npm ci
- 
+        run: pipenv install --dev --deploy
+
       - name: Run lint
-        run: npm run lint
- 
+        run: pipenv run lint
+
   test:
     runs-on: ubuntu-latest
+
     defaults:
       run:
-        working-directory: starter/Backend
- 
+        working-directory: starter/backend
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
- 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version-file: starter/Backend/.nvmrc
-          cache: npm
-          cache-dependency-path: starter/Backend/package-lock.json
- 
+          python-version: '3.10'
+
+      - name: Install Pipenv
+        run: pip install pipenv
+
       - name: Install dependencies
-        run: npm ci
- 
+        run: pipenv install --dev --deploy
+
       - name: Run tests
-        run: CI=true npm test
- 
+        run: pipenv run test
+
   build:
     needs: [lint, test]
     runs-on: ubuntu-latest
- 
-    env:
-      REACT_APP_MOVIE_API_URL: http://localhost:5000
- 
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
- 
+
       - name: Build Docker image
-        run: |
-          docker build \
-            --build-arg REACT_APP_MOVIE_API_URL=$REACT_APP_MOVIE_API_URL \
-            --tag mp-Backend:latest \
-            ./starter/Backend
-            
+        run: docker build --tag mp-backend:latest ./starter/backend
