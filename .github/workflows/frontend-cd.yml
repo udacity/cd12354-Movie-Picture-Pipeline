@@ -132,7 +132,7 @@ jobs:
 
       
 
-        - name: Deploy to Kubernetes
+      - name: Deploy to Kubernetes
         working-directory: starter/frontend/k8s
         env:
           IMAGE: ${{ needs.build.outputs.image }}
