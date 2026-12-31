@@ -84,6 +84,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
@@ -120,6 +121,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Update Kubernetes configuration
@@ -128,18 +130,20 @@ jobs:
             --name "$EKS_CLUSTER" \
             --region "$AWS_REGION"
 
-      - name: Install Kustomize
-        run: |
-          curl -fsSLo install_kustomize.sh \
-            https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh
+      
 
-          bash install_kustomize.sh
-          sudo mv kustomize /usr/local/bin/kustomize
-
-      - name: Deploy to Kubernetes
+        - name: Deploy to Kubernetes
         working-directory: starter/frontend/k8s
         env:
           IMAGE: ${{ needs.build.outputs.image }}
         run: |
-          kustomize edit set image frontend="$IMAGE"
-          kustomize build . | kubectl apply -f -
+          kubectl kustomize . > /tmp/frontend-manifests.yaml
+
+          sed -i "s|image: frontend$|image: $IMAGE|g" /tmp/frontend-manifests.yaml
+
+          if ! grep -Fq "image: $IMAGE" /tmp/frontend-manifests.yaml; then
+            echo "ERROR: Frontend image replacement failed"
+            exit 1
+          fi
+
+          kubectl apply -f /tmp/frontend-manifests.yaml
