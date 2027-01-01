@@ -144,6 +144,7 @@ jobs:
           kubectl get namespaces
           kubectl get service backend
           kubectl get pods -o wide
+          kubectl get nodes -o wide
           kubectl describe pods
 
       - name: Deploy to Kubernetes
