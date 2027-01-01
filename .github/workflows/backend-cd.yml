@@ -143,6 +143,7 @@ jobs:
           aws sts get-caller-identity
           kubectl get namespaces
           kubectl get service backend
+          kubectl get pods -o wide
 
       - name: Deploy to Kubernetes
         working-directory: starter/backend/k8s
