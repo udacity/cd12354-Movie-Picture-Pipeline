@@ -142,8 +142,9 @@ jobs:
 
       - name: Check Kubernetes access
         run: |
+          aws sts get-caller-identity
           kubectl get namespaces
-          
+
       - name: Deploy to Kubernetes
         working-directory: starter/backend/k8s
         env:
