@@ -142,6 +142,7 @@ jobs:
         run: |
           aws sts get-caller-identity
           kubectl get namespaces
+          kubectl get service backend
 
       - name: Deploy to Kubernetes
         working-directory: starter/backend/k8s
