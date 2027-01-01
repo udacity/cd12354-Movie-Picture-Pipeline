@@ -128,19 +128,11 @@ jobs:
             --name "$EKS_CLUSTER" \
             --region "$AWS_REGION"
 
-      - name: Install Kustomize
-        run: |
-          curl -fsSLo install_kustomize.sh \
-            https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh
-
-          bash install_kustomize.sh
-          sudo mv kustomize /usr/local/bin/kustomize
-
       - name: Deploy to Kubernetes
         working-directory: starter/frontend/k8s
         env:
           IMAGE: ${{ needs.build.outputs.image }}
         run: |
-          kustomize edit set image frontend="$IMAGE"
-          kustomize build . | kubectl apply -f -
+          sed -i "s|image: frontend|image: $IMAGE|" deployment.yaml
+          kubectl apply -k .
           kubectl rollout status deployment/frontend --namespace default --timeout=300s
