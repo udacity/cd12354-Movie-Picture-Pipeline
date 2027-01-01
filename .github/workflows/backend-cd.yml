@@ -140,6 +140,10 @@ jobs:
             --name "$EKS_CLUSTER" \
             --region "$AWS_REGION"
 
+      - name: Check Kubernetes access
+        run: |
+          kubectl get namespaces
+          
       - name: Deploy to Kubernetes
         working-directory: starter/backend/k8s
         env:
